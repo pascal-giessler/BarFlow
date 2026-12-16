@@ -1,4 +1,7 @@
 import BartopStore
+// Without this import CGFloat's own == isn't visible here, and #expect resolved a different
+// overload that called two equal widths unequal (Xcode 26.1 to 26.6).
+import CoreGraphics
 import ItemIdentity
 import Testing
 @testable import Switcher
