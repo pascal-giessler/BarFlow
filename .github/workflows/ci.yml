@@ -17,9 +17,8 @@ jobs:
     name: check (Xcode ${{ matrix.xcode }})
     runs-on: macos-26
     timeout-minutes: 30
-    # The pinned Xcode is the one BarFlow is developed with and must pass. The image's newest
-    # Xcode runs too, as an early warning, without failing the build.
-    continue-on-error: ${{ matrix.xcode == 'latest' }}
+    # Both must pass: the pinned Xcode BarFlow is developed with, and the image's newest one.
+    # A new Xcode on the runner image can turn this red without a code change.
     strategy:
       fail-fast: false
       matrix:
