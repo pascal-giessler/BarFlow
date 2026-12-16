@@ -380,12 +380,16 @@ private final class RecordingMask: MoveMasking {
         let parked = MenuBarItem(key: item.key, appName: "Mail", title: nil, frame: .zero, zone: .notchZone)
         let notched = MenuBarGeometry(screenFrame: CGRect(x: 0, y: 0, width: 1728, height: 1117),
                                       notch: 771...956, menuBarHeight: 33, fixedItemsMinX: 1500)
+        // The bar settles while each batch runs. Settling afterwards raced the 20 ms drift
+        // retry: a slow test thread let it add a batch (seen under load on CI runners).
+        engine.onPerform = {
+            applier.apply(snapshot, catalog: ItemCatalog(items: [parked], takenAt: .now, geometry: notched),
+                          capabilities: engine.capabilities)
+        }
         for round in 1...(EngineBartopApplier.maxChurn + 2) {
             let out = MenuBarItem(key: item.key, appName: "Mail", title: nil, frame: CGRect(x: 1100, y: 4, width: 24, height: 24), zone: .visible)
             applier.apply(snapshot, catalog: ItemCatalog(items: [out], takenAt: .now, geometry: notched), capabilities: engine.capabilities)
-            try await until { engine.batches.count == round }
-            applier.apply(snapshot, catalog: ItemCatalog(items: [parked], takenAt: .now, geometry: notched), capabilities: engine.capabilities)
-            try await until { applier.isIdle }
+            try await until { engine.batches.count == round && applier.isIdle }
         }
         #expect(engine.batches.count == EngineBartopApplier.maxChurn + 2)
     }

@@ -29,16 +29,22 @@ private final class Fixture {
     var completedBatches: Int { watcher.suppressions }
     var storeOpens = 0
     var store: BartopStore?
+    private(set) var engineApplier: EngineBartopApplier?
     lazy var coordinator = makeCoordinator()
 
     private func makeCoordinator() -> AppCoordinator {
-        let applying: any BartopApplying = useEngineApplier
-            ? EngineBartopApplier(engine: engine, driftDelay: driftDelay, beginApply: { [weak self] in
+        let applying: any BartopApplying
+        if useEngineApplier {
+            let engineApplier = EngineBartopApplier(engine: engine, driftDelay: driftDelay, beginApply: { [weak self] in
                 // The applier's task can outlive a test, so its callbacks must not assume the fixture.
                 self?.intervalsStarted += 1
                 return { [weak self] in self?.intervalsEnded += 1 }
             }) { [watcher] in await watcher.suppress() }
-            : applier
+            self.engineApplier = engineApplier
+            applying = engineApplier
+        } else {
+            applying = applier
+        }
         return AppCoordinator(engine: engine, shelf: shelf, menu: menu, events: events, applier: applying, watchedItems: watcher,
             images: images, alerts: alerts, checkForUpdates: checkForUpdates,
             makeSettings: { [weak self, settings] _, _, _ in
@@ -398,6 +404,10 @@ private func waitUntil(_ condition: () -> Bool, sourceLocation: SourceLocation =
         f.coordinator.start()
         f.publish([mail])
         try await waitUntil { f.completedBatches == 1 }
+        // A batch counts once its move ends, but the applier then checks that the bar settled,
+        // which frees the budget. Drift that lands before that check is charged to the first
+        // apply, leaving two retries instead of three (seen under load on CI runners).
+        try await waitUntil { f.engineApplier?.isIdle == true }
         // One update only: a static bar sends no more, so the applier must come back by itself
         // (live run 22 dropped the request and never re-applied).
         let drifted = item("Mail", .visible)
@@ -494,7 +504,11 @@ private func waitUntil(_ condition: () -> Bool, sourceLocation: SourceLocation =
         let narrow = MenuBarGeometry(screenFrame: f.display.screenFrame, notch: f.display.notch,
                                      menuBarHeight: 32, fixedItemsMinX: 736)
         f.publish([a, b, c, d], geometry: narrow)
-        try await waitUntil { f.completedBatches == 2 }
+        // The narrow bar and D's discovery are one apply or two, depending on timing: wait for
+        // the outcome, not for an exact count it can pass (seen at 3 under load on CI runners).
+        try await waitUntil {
+            f.completedBatches >= 2 && f.shelf.keys == [a.key, c.key, d.key] && f.engineApplier?.isIdle == true
+        }
         #expect(f.shelf.keys == [a.key, c.key, d.key])
         #expect(f.shelf.doesntFit == [a.key])
         #expect(f.shelf.newItems == [d.key])
