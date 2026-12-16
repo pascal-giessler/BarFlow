@@ -14,12 +14,26 @@ concurrency:
 
 jobs:
   check:
+    name: check (Xcode ${{ matrix.xcode }})
     runs-on: macos-26
     timeout-minutes: 30
+    # The pinned Xcode is the one BarFlow is developed with and must pass. The image's newest
+    # Xcode runs too, as an early warning, without failing the build.
+    continue-on-error: ${{ matrix.xcode == 'latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        xcode: ['26.1', latest]
     steps:
       - uses: actions/checkout@v4
-      - name: Show Xcode
-        run: xcodebuild -version
+      - name: Select Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          if [ "${{ matrix.xcode }}" != latest ]; then
+            app=$(ls -d /Applications/Xcode_${{ matrix.xcode }}*.app | sort -V | tail -1)
+            sudo xcode-select -s "$app"
+          fi
+          xcodebuild -version
       - name: Build and test
         env:
           BARFLOW_UNSIGNED: "1"
