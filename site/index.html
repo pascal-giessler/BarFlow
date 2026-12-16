@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BarFlow: a Shelf for the menu bar items behind your notch</title>
+<meta name="description" content="BarFlow is a free, open-source menu bar manager for MacBooks with a notch. Items that don't fit drop into a glass Shelf from the notch, and Bartops switch whole Shelf sets.">
+<meta property="og:title" content="BarFlow">
+<meta property="og:description" content="A second row for your menu bar. Free and open source for macOS 26.">
+<meta property="og:type" content="website">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#170a15);--ink:light-dark(#26101f,#fbeee8);--mute:light-dark(#6e5564,#c8b0bb);--rule:light-dark(#efe1e6,#3a2033);--tint:light-dark(#fff1ea,#231020);--plum:light-dark(#72234c,#ffb3a0);--coral:#e86344;--w1:light-dark(#ffb070,#c86a4a);--w2:light-dark(#e86344,#8f2f45);--w3:light-dark(#72234c,#2a0d26);--barbg:light-dark(rgba(255,246,240,.42),rgba(30,10,26,.45));--barink:light-dark(#2a0d22,#fff1ea);--glass:light-dark(rgba(255,244,236,.30),rgba(40,12,34,.40));--cap:light-dark(rgba(255,247,241,.88),rgba(255,240,232,.16));--capink:light-dark(#72234c,#fff1ea)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(38px,6vw,68px);font-weight:700}
+h2{font-size:clamp(30px,4vw,46px);font-weight:700}
+h3{font-size:19px;font-weight:600;letter-spacing:-.01em;line-height:1.25}
+p{margin:0}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(36px,5vw,80px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--rule)}
+nav .wrap{display:flex;align-items:center;gap:28px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;font:700 19px -apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;text-decoration:none;letter-spacing:-.01em}
+.brand img{width:30px;height:30px;border-radius:7px;box-shadow:0 1px 3px rgba(80,20,50,.3)}
+.links{display:flex;gap:22px;margin-left:auto;font-size:15px;color:var(--mute)}
+.links a{text-decoration:none}
+.links a:hover{color:var(--ink)}
+.pill{text-decoration:none;font-size:13px;font-weight:600;padding:6px 12px;border-radius:99px;background:var(--tint);color:var(--plum);white-space:nowrap}
+.hero{padding-bottom:0}
+.lede{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end;margin-bottom:clamp(28px,4vw,48px)}
+.lede p{font-size:18px;color:var(--mute);max-width:34em}
+.lede .cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:12px;font-weight:600;font-size:15px;text-decoration:none;border:0;cursor:pointer;font-family:inherit}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn.soft{background:var(--tint);color:var(--plum)}
+.btn:focus-visible,button:focus-visible{outline:3px solid var(--coral);outline-offset:3px}
+.mac{background:#0c090b;border-radius:26px 26px 0 0;padding:11px 11px 0;box-shadow:0 -1px 0 #3a3236 inset}
+.screen{position:relative;height:clamp(380px,44vw,540px);border-radius:15px 15px 0 0;overflow:hidden;background:radial-gradient(60% 70% at 18% 8%,color-mix(in srgb,#ffe492 55%,transparent),transparent 70%),radial-gradient(50% 60% at 92% 50%,color-mix(in srgb,#fa6331 50%,transparent),transparent 70%),linear-gradient(160deg,var(--w1),var(--w2) 48%,var(--w3))}
+.bar{position:absolute;inset:0 0 auto;height:32px;display:grid;grid-template-columns:minmax(0,1fr) var(--nw) minmax(0,1fr);background:var(--barbg);backdrop-filter:blur(20px) saturate(1.5);-webkit-backdrop-filter:blur(20px) saturate(1.5);color:var(--barink);font-size:13.5px;--nw:clamp(96px,14%,190px)}
+.menus{display:flex;align-items:center;gap:18px;padding-left:16px;white-space:nowrap;overflow:hidden}
+.menus b{font-weight:700}
+.menus .g{width:16px;height:16px}
+.right{display:flex;align-items:center;justify-content:flex-end;gap:2px;padding-right:12px;overflow:hidden}
+.it{display:grid;place-items:center;width:30px;height:26px;flex:none}
+#bar{flex:none}
+.menus>*{flex:none}
+svg.i{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.clock{flex:none;margin-left:8px;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:500}
+.notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:clamp(96px,14%,190px);height:33px;background:#0c090b;border-radius:0 0 12px 12px;z-index:3}
+.island{position:absolute;top:44px;left:50%;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:9px;max-width:min(560px,88%);border-radius:24px;background:var(--glass);border:1px solid rgba(255,255,255,.5);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 18px 40px rgba(60,10,40,.28);view-transition-name:island}
+.cp{display:grid;place-items:center;width:48px;height:36px;border-radius:18px;background:var(--cap);color:var(--capink);box-shadow:0 1px 0 rgba(255,255,255,.7) inset}
+.cp svg.i{width:19px;height:19px}
+.hid{display:grid;place-items:center;height:36px;padding:0 14px;border-radius:18px;font-size:13px;font-weight:600;color:var(--barink);border:1.5px dashed color-mix(in srgb,var(--barink) 40%,transparent);white-space:nowrap}
+.hud{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:flex;gap:10px;padding:10px;border-radius:22px;background:rgba(22,8,19,.55);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,.14)}
+.hud button{display:grid;justify-items:center;gap:6px;width:118px;padding:12px 8px 10px;border-radius:15px;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);color:#fff3ec;cursor:pointer;font:600 14px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;transition:background .2s,border-color .2s}
+.hud button:hover{background:rgba(255,255,255,.12)}
+.hud button[aria-pressed=true]{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.85)}
+.hud svg.i{width:24px;height:24px}
+.dots{display:flex;gap:3px}
+.dots i{width:6px;height:6px;border-radius:2px;background:currentColor;opacity:.6}
+.under{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 4px 0;font-size:14px;color:var(--mute)}
+kbd{font:600 13px -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif;padding:2px 7px;border-radius:6px;background:var(--tint);color:var(--ink);border:1px solid var(--rule);white-space:nowrap}
+::view-transition-group(*){animation-duration:.6s;animation-timing-function:cubic-bezier(.2,.85,.25,1)}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:36px}
+.case h3{margin:18px 0 6px}
+.case p{color:var(--mute)}
+.mini{position:relative;height:170px;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,var(--w1),var(--w2) 55%,var(--w3))}
+.mini .bar{--nw:84px;height:28px;font-size:12px}
+.mini .notch{width:84px;height:29px;border-radius:0 0 10px 10px}
+.mini .menus span{display:none}
+.mini .hid{height:28px;padding:0 10px;font-size:12px}
+.mini .lost{position:absolute;top:0;height:28px;left:calc(50% - 42px);right:0;display:flex;justify-content:flex-end;align-items:center;padding-right:10px;overflow:hidden;color:var(--barink)}
+.mini .island{top:36px;padding:6px;gap:5px;border-radius:18px}
+.mini .cp{width:38px;height:28px}
+.mini .cp svg.i{width:16px;height:16px}
+.head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);align-items:end}
+.head p{color:var(--mute);font-size:17px}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(24px,4vw,64px);margin-top:36px;border-top:1px solid var(--rule)}
+.f{display:grid;grid-template-columns:44px minmax(0,1fr);gap:16px;padding:24px 0;border-bottom:1px solid var(--rule)}
+.f .ic{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:var(--tint);color:var(--plum)}
+.f .ic svg.i{width:22px;height:22px}
+.f p{color:var(--mute);margin-top:6px}
+.tinted{background:var(--tint)}
+.perm{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);margin-top:32px}
+.perm div{padding-top:18px;border-top:2px solid var(--ink)}
+.perm div.opt{border-top-style:dashed;border-top-color:var(--mute)}
+.perm b{display:block;font-size:17px;margin-bottom:6px}
+.perm span{color:var(--mute)}
+details{border-bottom:1px solid var(--rule);padding:18px 0}
+summary{cursor:pointer;font-weight:600;font-size:17px;list-style:none;display:flex;justify-content:space-between;gap:16px;min-height:28px}
+summary::after{content:"+";font-size:22px;line-height:1;color:var(--plum)}
+details[open] summary::after{content:"–"}
+details p{color:var(--mute);margin-top:10px;max-width:46em}
+.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,4vw,64px)}
+.close{background:linear-gradient(160deg,#e86344,#72234c 70%);color:#fff3ec}
+.close .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:32px;align-items:center}
+.close p{color:#ffd9c8;font-size:18px;margin-top:14px;max-width:32em}
+.close .btn.main{background:#fff3ec;color:#72234c}
+.close .btn.soft{background:rgba(255,255,255,.14);color:#fff3ec;cursor:default}
+.close .acts{display:flex;gap:12px;flex-wrap:wrap;justify-content:flex-end}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute)}
+@media(max-width:900px){.links{display:none}.pill{margin-left:auto}}
+@media(max-width:1100px){.menus span:nth-of-type(n+3){display:none}}
+@media(max-width:1000px){.screen .clock{display:none}.it{width:26px}}
+@media(max-width:760px){.lede,.head,.faq,.close .wrap{grid-template-columns:minmax(0,1fr)}.close .acts{justify-content:flex-start}.perm{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.duo,.feat{grid-template-columns:minmax(0,1fr)}.menus span{display:none}.hud{gap:6px;padding:7px;bottom:14px}.hud button{width:86px;padding:9px 4px 8px;font-size:13px}.screen{height:430px}.island{top:42px}.cp{width:42px;height:34px}.clock{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hud button{transition:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap band" style="padding-block:0">
+  <a class="brand" href="#top"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHZpZXdCb3g9IjAgMCAxMDI0IDEwMjQiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJmaWVsZCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSI2MCIgeTE9IjAiIHgyPSI3NjUiIHkyPSIxMDEwIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZiMDcwIiBzdG9wLW9wYWNpdHk9IjEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjQ2IiBzdG9wLWNvbG9yPSIjZTg2MzQ0IiBzdG9wLW9wYWNpdHk9IjEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzIyMzRjIiBzdG9wLW9wYWNpdHk9IjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InBlYWNoIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9IjIzOSIgY3k9IjExMiIgcj0iNzYzIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZlNDkyIiBzdG9wLW9wYWNpdHk9IjAuNzYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjQ4IiBzdG9wLWNvbG9yPSIjZmZlNDkyIiBzdG9wLW9wYWNpdHk9IjAuMzcyNCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmU0OTIiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iZW1iZXIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjeD0iOTEzIiBjeT0iNDk3IiByPSI3MjkiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmYTYzMzEiIHN0b3Atb3BhY2l0eT0iMC43OCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuNDgiIHN0b3AtY29sb3I9IiNmYTYzMzEiIHN0b3Atb3BhY2l0eT0iMC4zODIyIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZhNjMzMSIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJwbHVtIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9Ijc0IiBjeT0iODgzIiByPSI3MTAiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM2MjJjNmUiIHN0b3Atb3BhY2l0eT0iMC44NSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuNDgiIHN0b3AtY29sb3I9IiM2MjJjNmUiIHN0b3Atb3BhY2l0eT0iMC40MTY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzYyMmM2ZSIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJyb3NlIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9IjU4NiIgY3k9Ijc3MiIgcj0iNTA5Ij4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjg1MzZlIiBzdG9wLW9wYWNpdHk9IjAuNDUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjQ4IiBzdG9wLWNvbG9yPSIjZjg1MzZlIiBzdG9wLW9wYWNpdHk9IjAuMjIwNSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmODUzNmUiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY2h1dGUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iNDcyIiB5MT0iNDA0IiB4Mj0iNTE3IiB5Mj0iNjQ1Ij4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNzIxZjQ3IiBzdG9wLW9wYWNpdHk9IjAuOTMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjI3IiBzdG9wLWNvbG9yPSIjZDM0ZjYxIiBzdG9wLW9wYWNpdHk9IjAuODMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjZmY5YjkwIiBzdG9wLW9wYWNpdHk9IjAuNTQiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjc4IiBzdG9wLWNvbG9yPSIjZmZjNmFjIiBzdG9wLW9wYWNpdHk9IjAuNyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5NjJkNGMiIHN0b3Atb3BhY2l0eT0iMC45NCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY2h1dGUtZWRnZSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSI0MjMiIHkxPSI0NTEiIHgyPSI1NjkiIHkyPSI2MTciPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYwYzciIHN0b3Atb3BhY2l0eT0iMC4zOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiNmZmU4ZDkiIHN0b3Atb3BhY2l0eT0iMC44NyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZTU2NjQiIHN0b3Atb3BhY2l0eT0iMC40MyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9InNoYWRvdy1jaHV0ZSIgeD0iLTQwJSIgeT0iLTcwJSIgd2lkdGg9IjE4MCUiIGhlaWdodD0iMjcwJSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KICAgICAgPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTQiLz4KICAgIDwvZmlsdGVyPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyYWlsLWZhY2UiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iNTIwIiB5MT0iMzIzIiB4Mj0iNTI4IiB5Mj0iNDcxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZlZmQyIiBzdG9wLW9wYWNpdHk9IjEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjE1IiBzdG9wLWNvbG9yPSIjZmZkYmFiIiBzdG9wLW9wYWNpdHk9IjAuOTciLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjU5IiBzdG9wLWNvbG9yPSIjZmZiZDkxIiBzdG9wLW9wYWNpdHk9IjAuODciLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjg1IiBzdG9wLWNvbG9yPSIjZjE5Mzc5IiBzdG9wLW9wYWNpdHk9IjAuOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmMwOTMiIHN0b3Atb3BhY2l0eT0iMC45OCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0icmFpbC1lZGdlIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjUwMyIgeTE9IjMyNCIgeDI9IjUwMyIgeTI9IjQ2MiI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjhkZiIgc3RvcC1vcGFjaXR5PSIxIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC41MiIgc3RvcC1jb2xvcj0iI2ZmZjJkNSIgc3RvcC1vcGFjaXR5PSIwLjY0Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC44MiIgc3RvcC1jb2xvcj0iI2UxNzY2NyIgc3RvcC1vcGFjaXR5PSIwLjgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZkM2E2IiBzdG9wLW9wYWNpdHk9IjAuODEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzaGFkb3ctbWVudS1iYXIiIHg9Ii00MCUiIHk9Ii03MCUiIHdpZHRoPSIxODAlIiBoZWlnaHQ9IjI3MCUiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CiAgICAgIDxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEyIi8+CiAgICA8L2ZpbHRlcj4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY2FwcyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSI0NzEiIHkxPSI1ODUiIHgyPSI0NzYiIHkyPSI3MDYiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYyZGUiIHN0b3Atb3BhY2l0eT0iMSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuMjciIHN0b3AtY29sb3I9IiNmZmUxY2YiIHN0b3Atb3BhY2l0eT0iMC45NiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuNjUiIHN0b3AtY29sb3I9IiNmZmMzYzAiIHN0b3Atb3BhY2l0eT0iMC45MSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuODYiIHN0b3AtY29sb3I9IiNlZGExYWMiIHN0b3Atb3BhY2l0eT0iMC45Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZDJjOSIgc3RvcC1vcGFjaXR5PSIxIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjYXBzLWVkZ2UiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iNDM5IiB5MT0iNTg4IiB4Mj0iNDQ3IiB5Mj0iNzAwIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmOWUwIiBzdG9wLW9wYWNpdHk9IjEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjQ5IiBzdG9wLWNvbG9yPSIjZmZmM2RmIiBzdG9wLW9wYWNpdHk9IjAuNjQiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjc4IiBzdG9wLWNvbG9yPSIjZTM5YWEwIiBzdG9wLW9wYWNpdHk9IjAuNjUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZlOWQyIiBzdG9wLW9wYWNpdHk9IjAuOTgiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzaGFkb3ctc2hlbGYiIHg9Ii00MCUiIHk9Ii03MCUiIHdpZHRoPSIxODAlIiBoZWlnaHQ9IjI3MCUiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CiAgICAgIDxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEyIi8+CiAgICA8L2ZpbHRlcj4KICA8L2RlZnM+CiAgPGcgaWQ9ImZpZWxkLWFydCI+CiAgICA8cGF0aCBkPSJNMCAwSDEwMjRWMTAyNEgwWiIgZmlsbD0idXJsKCNmaWVsZCkiLz4KICAgIDxwYXRoIGQ9Ik0wIDBIMTAyNFYxMDI0SDBaIiBmaWxsPSJ1cmwoI3BlYWNoKSIvPgogICAgPHBhdGggZD0iTTAgMEgxMDI0VjEwMjRIMFoiIGZpbGw9InVybCgjZW1iZXIpIi8+CiAgICA8cGF0aCBkPSJNMCAwSDEwMjRWMTAyNEgwWiIgZmlsbD0idXJsKCNwbHVtKSIvPgogICAgPHBhdGggZD0iTTAgMEgxMDI0VjEwMjRIMFoiIGZpbGw9InVybCgjcm9zZSkiLz4KICA8L2c+CiAgPGcgaWQ9ImNodXRlLWFydCI+CiAgICA8cGF0aCBkPSJNIDQ0NSAzOTIgSCA1NzkgQyA1OTEgNDMyIDU4NSA0NzIgNTcwIDUwOSBDIDU1NCA1NDggNTQ1IDU3NyA1NTkgNjA0IFEgNTcwIDYyNCA1OTIgNjM4IEwgNTY5IDY3NiBDIDUwNSA2NzcgNDUwIDY1MSA0MzcgNjA3IEMgNDI1IDU2NSA0NDMgNTI1IDQ1MSA0ODggQyA0NTggNDUxIDQ2MCA0MjUgNDQ1IDM5MiBaIiBmaWxsPSIjNzkyNzNlIiBvcGFjaXR5PSIwLjQ3IiBmaWx0ZXI9InVybCgjc2hhZG93LWNodXRlKSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAyMSkiLz4KICAgIDxwYXRoIGQ9Ik0gNDQ1IDM5MiBIIDU3OSBDIDU5MSA0MzIgNTg1IDQ3MiA1NzAgNTA5IEMgNTU0IDU0OCA1NDUgNTc3IDU1OSA2MDQgUSA1NzAgNjI0IDU5MiA2MzggTCA1NjkgNjc2IEMgNTA1IDY3NyA0NTAgNjUxIDQzNyA2MDcgQyA0MjUgNTY1IDQ0MyA1MjUgNDUxIDQ4OCBDIDQ1OCA0NTEgNDYwIDQyNSA0NDUgMzkyIFoiIGZpbGw9InVybCgjY2h1dGUpIi8+CiAgICA8cGF0aCBkPSJNIDQ0NSAzOTIgSCA1NzkgQyA1OTEgNDMyIDU4NSA0NzIgNTcwIDUwOSBDIDU1NCA1NDggNTQ1IDU3NyA1NTkgNjA0IFEgNTcwIDYyNCA1OTIgNjM4IEwgNTY5IDY3NiBDIDUwNSA2NzcgNDUwIDY1MSA0MzcgNjA3IEMgNDI1IDU2NSA0NDMgNTI1IDQ1MSA0ODggQyA0NTggNDUxIDQ2MCA0MjUgNDQ1IDM5MiBaIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjY2h1dGUtZWRnZSkiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDwvZz4KICA8ZyBpZD0ibWVudS1iYXIiPgogICAgPHBhdGggZD0iTSAyNzYgMzI0IEggNzQ4IEMgNzc4IDMyNCA4MDIgMzQ3IDgwMiAzNzYgViA0MTAgQyA4MDIgNDQwIDc3OCA0NjMgNzQ4IDQ2MyBIIDYxOCBRIDU5MyA0NjMgNTg3IDQzOCBMIDU4MyA0MjAgUSA1NzkgNDAzIDU2MCA0MDMgSCA0NjQgUSA0NDUgNDAzIDQ0MSA0MjAgTCA0MzcgNDM4IFEgNDMxIDQ2MyA0MDYgNDYzIEggMjc2IEMgMjQ2IDQ2MyAyMjIgNDQwIDIyMiA0MTAgViAzNzYgQyAyMjIgMzQ3IDI0NiAzMjQgMjc2IDMyNCBaIiBmaWxsPSIjOTMyZjQ0IiBvcGFjaXR5PSIwLjYxIiBmaWx0ZXI9InVybCgjc2hhZG93LW1lbnUtYmFyKSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAyMCkiLz4KICAgIDxwYXRoIGQ9Ik0gMjc2IDMyNCBIIDc0OCBDIDc3OCAzMjQgODAyIDM0NyA4MDIgMzc2IFYgNDEwIEMgODAyIDQ0MCA3NzggNDYzIDc0OCA0NjMgSCA2MTggUSA1OTMgNDYzIDU4NyA0MzggTCA1ODMgNDIwIFEgNTc5IDQwMyA1NjAgNDAzIEggNDY0IFEgNDQ1IDQwMyA0NDEgNDIwIEwgNDM3IDQzOCBRIDQzMSA0NjMgNDA2IDQ2MyBIIDI3NiBDIDI0NiA0NjMgMjIyIDQ0MCAyMjIgNDEwIFYgMzc2IEMgMjIyIDM0NyAyNDYgMzI0IDI3NiAzMjQgWiIgZmlsbD0idXJsKCNyYWlsLWZhY2UpIi8+CiAgICA8cGF0aCBkPSJNIDI3NiAzMjQgSCA3NDggQyA3NzggMzI0IDgwMiAzNDcgODAyIDM3NiBWIDQxMCBDIDgwMiA0NDAgNzc4IDQ2MyA3NDggNDYzIEggNjE4IFEgNTkzIDQ2MyA1ODcgNDM4IEwgNTgzIDQyMCBRIDU3OSA0MDMgNTYwIDQwMyBIIDQ2NCBRIDQ0NSA0MDMgNDQxIDQyMCBMIDQzNyA0MzggUSA0MzEgNDYzIDQwNiA0NjMgSCAyNzYgQyAyNDYgNDYzIDIyMiA0NDAgMjIyIDQxMCBWIDM3NiBDIDIyMiAzNDcgMjQ2IDMyNCAyNzYgMzI0IFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNyYWlsLWVkZ2UpIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik0gMjc1IDMyNiBIIDQ5OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utb3BhY2l0eT0iMC45IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPC9nPgogIDxnIGlkPSJzaGVsZiI+CiAgICA8cGF0aCBkPSJNIDI3OCA1ODggaCA1MSBhIDU2IDU2IDAgMCAxIDAgMTEyIGggLTUxIGEgNTYgNTYgMCAwIDEgMCAtMTEyIFogTSA0NTUgNTg4IGggMTE0IGEgNTYgNTYgMCAwIDEgMCAxMTIgaCAtMTE0IGEgNTYgNTYgMCAwIDEgMCAtMTEyIFogTSA2OTUgNTg4IGggNTEgYSA1NiA1NiAwIDAgMSAwIDExMiBoIC01MSBhIDU2IDU2IDAgMCAxIDAgLTExMiBaIiBmaWxsPSIjN2UyYTRjIiBvcGFjaXR5PSIwLjY0IiBmaWx0ZXI9InVybCgjc2hhZG93LXNoZWxmKSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAyMCkiLz4KICAgIDxwYXRoIGQ9Ik0gMjc4IDU4OCBoIDUxIGEgNTYgNTYgMCAwIDEgMCAxMTIgaCAtNTEgYSA1NiA1NiAwIDAgMSAwIC0xMTIgWiIgZmlsbD0idXJsKCNjYXBzKSIvPgogICAgPHBhdGggZD0iTSAyNzggNTg4IGggNTEgYSA1NiA1NiAwIDAgMSAwIDExMiBoIC01MSBhIDU2IDU2IDAgMCAxIDAgLTExMiBaIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjY2Fwcy1lZGdlKSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNIDQ1NSA1ODggaCAxMTQgYSA1NiA1NiAwIDAgMSAwIDExMiBoIC0xMTQgYSA1NiA1NiAwIDAgMSAwIC0xMTIgWiIgZmlsbD0idXJsKCNjYXBzKSIvPgogICAgPHBhdGggZD0iTSA0NTUgNTg4IGggMTE0IGEgNTYgNTYgMCAwIDEgMCAxMTIgaCAtMTE0IGEgNTYgNTYgMCAwIDEgMCAtMTEyIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNjYXBzLWVkZ2UpIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik0gNjk1IDU4OCBoIDUxIGEgNTYgNTYgMCAwIDEgMCAxMTIgaCAtNTEgYSA1NiA1NiAwIDAgMSAwIC0xMTIgWiIgZmlsbD0idXJsKCNjYXBzKSIvPgogICAgPHBhdGggZD0iTSA2OTUgNTg4IGggNTEgYSA1NiA1NiAwIDAgMSAwIDExMiBoIC01MSBhIDU2IDU2IDAgMCAxIDAgLTExMiBaIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjY2Fwcy1lZGdlKSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPC9nPgo8L3N2Zz4K" alt="">BarFlow</a>
+  <div class="links"><a href="#how">How it works</a><a href="#features">Features</a><a href="#privacy">Privacy</a><a href="#faq">FAQ</a></div>
+  <a class="pill" href="https://github.com/pascal-giessler/BarFlow">Open source on GitHub</a>
+</div></nav>
+
+<header class="band hero" id="top"><div class="wrap">
+  <div class="lede">
+    <h1>A second row for your menu bar.</h1>
+    <div>
+      <p>On a MacBook with a notch, extra menu bar items simply vanish. BarFlow catches them in a glass Shelf that drops from the notch. Bartops keep different Shelf sets for work, focus or streaming, switched in an instant.</p>
+      <div class="cta"><a class="btn main" href="#demo">Try the Bartops demo</a><a class="btn soft" href="https://github.com/pascal-giessler/BarFlow">View on GitHub</a></div>
+    </div>
+  </div>
+  <div class="mac" id="demo">
+    <div class="screen">
+      <div class="bar">
+        <div class="menus"><svg class="i g" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M7 10h10M9.5 14h5"/></svg><b>BarFlow</b><span>File</span><span>Edit</span><span>View</span><span>Window</span></div>
+        <div></div>
+        <div class="right"><span id="bar" style="display:flex"></span><span class="it" title="Wi-Fi"><svg class="i" viewBox="0 0 24 24"><path d="M2.5 9a14 14 0 0 1 19 0M5.5 12.5a9.5 9.5 0 0 1 13 0M8.5 16a5 5 0 0 1 7 0M12 19.5h.01"/></svg></span><span class="it" title="Battery"><svg class="i" viewBox="0 0 24 24"><path d="M3 8h16v8H3zM21 11v2"/><path d="M5 10h10v4H5z" fill="currentColor" stroke="none"/></svg></span><span class="it" title="Control Centre"><svg class="i" viewBox="0 0 24 24"><path d="M7 5h10a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 1 0-7zM7 12h10a3.5 3.5 0 0 1 0 7H7a3.5 3.5 0 0 1 0-7z"/><circle cx="16.5" cy="8.5" r="1.6"/><circle cx="7.5" cy="15.5" r="1.6"/></svg></span><span class="clock">Thu 10 Dec 09:41</span></div>
+      </div>
+      <div class="notch"></div>
+      <div class="island" id="isl" aria-label="Shelf"></div>
+      <div class="hud" id="hud" role="group" aria-label="Bartop switcher"></div>
+    </div>
+  </div>
+  <div class="under"><span id="cap" aria-live="polite"></span><span>In the app: hold <kbd>⌃⌥</kbd> and tap <kbd>→</kbd>, let go to switch. Here: click a card or press <kbd>←</kbd> <kbd>→</kbd>.</span></div>
+  <p class="note" style="padding:6px 4px 0">The menu bar items in this demo are illustrative. Switching a Bartop changes the Shelf; your menu bar row stays put.</p>
+</div></header>
+
+<section class="band" id="how"><div class="wrap">
+  <div class="head">
+    <h2>The notch hides what doesn't fit. BarFlow catches it.</h2>
+    <p>macOS fills the menu bar from the right. When it runs out of room beside the notch, the leftmost items disappear, with no hint and no way to reach them.</p>
+  </div>
+  <div class="duo">
+    <div class="case">
+      <div class="mini" id="before"></div>
+      <h3>Without BarFlow</h3>
+      <p>Twelve items, and only a few fit beside the notch. The rest sit behind it, still running and out of reach.</p>
+    </div>
+    <div class="case">
+      <div class="mini" id="after"></div>
+      <h3>With BarFlow</h3>
+      <p>You choose what stays in the menu bar. The rest waits on the Shelf, one hover, click or shortcut away.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band tinted" id="features"><div class="wrap">
+  <div class="head">
+    <h2>Made for the way you switch contexts.</h2>
+    <p>Everything is arranged by dragging, on the Shelf itself or in Settings, where a live replica of your menu bar shows the notch and what will fit.</p>
+  </div>
+  <div class="feat" id="feat"></div>
+</div></section>
+
+<section class="band" id="privacy"><div class="wrap">
+  <div class="head">
+    <h2>Only the access it needs.</h2>
+    <p>BarFlow runs on your Mac. It asks for one permission, and explains the optional one instead of demanding it.</p>
+  </div>
+  <div class="perm">
+    <div><b>Accessibility, required</b><span>To read your menu bar items and move them between the menu bar, the Shelf and Hidden.</span></div>
+    <div class="opt"><b>Screen Recording, optional</b><span>Shows real snapshots of each item on the Shelf and lets an item reveal itself when its icon changes. Without it, the Shelf shows app icons.</span></div>
+    <div class="opt"><b>No private capture</b><span>Snapshots use Apple's public ScreenCaptureKit only, so BarFlow stays light and stable.</span></div>
+  </div>
+</div></section>
+
+<section class="band tinted" id="faq"><div class="wrap faq">
+  <h2>Questions</h2>
+  <div>
+    <details open><summary>Which Macs and macOS versions?</summary><p>BarFlow runs on macOS 26 Tahoe on Apple silicon, and it is designed for MacBooks with a notch. It also works on external displays, where the Shelf drops from the top centre. Support for macOS 27 is planned behind the same engine.</p></details>
+    <details><summary>What is the difference between the Shelf and Hidden?</summary><p>The Shelf holds items you want close at hand, in your order. Hidden holds items you rarely need. They are out of sight, but search still finds them and opens their menus.</p></details>
+    <details><summary>Can Bartops switch on their own?</summary><p>Yes, through Shortcuts. BarFlow adds actions such as Switch to Bartop and Next Bartop, so a Shortcuts automation can change your Bartop when you plug in a display, join a network or start work.</p></details>
+    <details><summary>Will BarFlow's own icon get lost behind the notch?</summary><p>No. BarFlow keeps its icon just left of the system items, so neither the notch nor newly launched apps can push it out of view.</p></details>
+    <details><summary>Is BarFlow free?</summary><p>Yes. BarFlow is open source under the MIT license. There is no notarized download yet, so for now you build it from source with Xcode. The README explains how.</p></details>
+    <details><summary>Why does the pointer flicker when I open an item from the Shelf?</summary><p>macOS only lets an app move a menu bar item with a real ⌘-drag. When you open an item parked off-screen, BarFlow moves it next to the notch under a dark cover, so the pointer may show there for a split second.</p></details>
+    <details><summary>Does it respect Reduce Motion?</summary><p>Yes. With Reduce Motion on, the Shelf and the Bartop switcher fade instead of sliding and scaling.</p></details>
+  </div>
+</div></section>
+
+<section class="band close"><div class="wrap">
+  <div>
+    <h2>BarFlow is open source.</h2>
+    <p>macOS 26 comes first, macOS 27 follows behind the same engine. Build it today, file an issue, or send a pull request.</p>
+  </div>
+  <div class="acts"><a class="btn main" href="https://github.com/pascal-giessler/BarFlow">Get the source</a><a class="btn soft" href="https://github.com/pascal-giessler/BarFlow/issues">Report an issue</a></div>
+</div></section>
+
+<footer class="band" style="padding-block:28px"><div class="wrap">
+  <span class="brand" style="font-size:16px"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMDI0IiBoZWlnaHQ9IjEwMjQiIHZpZXdCb3g9IjAgMCAxMDI0IDEwMjQiPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJmaWVsZCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSI2MCIgeTE9IjAiIHgyPSI3NjUiIHkyPSIxMDEwIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZiMDcwIiBzdG9wLW9wYWNpdHk9IjEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjQ2IiBzdG9wLWNvbG9yPSIjZTg2MzQ0IiBzdG9wLW9wYWNpdHk9IjEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjNzIyMzRjIiBzdG9wLW9wYWNpdHk9IjEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8cmFkaWFsR3JhZGllbnQgaWQ9InBlYWNoIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9IjIzOSIgY3k9IjExMiIgcj0iNzYzIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZlNDkyIiBzdG9wLW9wYWNpdHk9IjAuNzYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjQ4IiBzdG9wLWNvbG9yPSIjZmZlNDkyIiBzdG9wLW9wYWNpdHk9IjAuMzcyNCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmU0OTIiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iZW1iZXIiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjeD0iOTEzIiBjeT0iNDk3IiByPSI3MjkiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmYTYzMzEiIHN0b3Atb3BhY2l0eT0iMC43OCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuNDgiIHN0b3AtY29sb3I9IiNmYTYzMzEiIHN0b3Atb3BhY2l0eT0iMC4zODIyIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZhNjMzMSIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJwbHVtIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9Ijc0IiBjeT0iODgzIiByPSI3MTAiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM2MjJjNmUiIHN0b3Atb3BhY2l0eT0iMC44NSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuNDgiIHN0b3AtY29sb3I9IiM2MjJjNmUiIHN0b3Atb3BhY2l0eT0iMC40MTY1Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzYyMmM2ZSIgc3RvcC1vcGFjaXR5PSIwIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPHJhZGlhbEdyYWRpZW50IGlkPSJyb3NlIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY3g9IjU4NiIgY3k9Ijc3MiIgcj0iNTA5Ij4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZjg1MzZlIiBzdG9wLW9wYWNpdHk9IjAuNDUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjQ4IiBzdG9wLWNvbG9yPSIjZjg1MzZlIiBzdG9wLW9wYWNpdHk9IjAuMjIwNSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmODUzNmUiIHN0b3Atb3BhY2l0eT0iMCIvPgogICAgPC9yYWRpYWxHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY2h1dGUiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iNDcyIiB5MT0iNDA0IiB4Mj0iNTE3IiB5Mj0iNjQ1Ij4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjNzIxZjQ3IiBzdG9wLW9wYWNpdHk9IjAuOTMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjI3IiBzdG9wLWNvbG9yPSIjZDM0ZjYxIiBzdG9wLW9wYWNpdHk9IjAuODMiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjU1IiBzdG9wLWNvbG9yPSIjZmY5YjkwIiBzdG9wLW9wYWNpdHk9IjAuNTQiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjc4IiBzdG9wLWNvbG9yPSIjZmZjNmFjIiBzdG9wLW9wYWNpdHk9IjAuNyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiM5NjJkNGMiIHN0b3Atb3BhY2l0eT0iMC45NCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY2h1dGUtZWRnZSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSI0MjMiIHkxPSI0NTEiIHgyPSI1NjkiIHkyPSI2MTciPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYwYzciIHN0b3Atb3BhY2l0eT0iMC4zOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuNTUiIHN0b3AtY29sb3I9IiNmZmU4ZDkiIHN0b3Atb3BhY2l0eT0iMC44NyIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkZTU2NjQiIHN0b3Atb3BhY2l0eT0iMC40MyIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxmaWx0ZXIgaWQ9InNoYWRvdy1jaHV0ZSIgeD0iLTQwJSIgeT0iLTcwJSIgd2lkdGg9IjE4MCUiIGhlaWdodD0iMjcwJSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KICAgICAgPGZlR2F1c3NpYW5CbHVyIHN0ZERldmlhdGlvbj0iMTQiLz4KICAgIDwvZmlsdGVyPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJyYWlsLWZhY2UiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iNTIwIiB5MT0iMzIzIiB4Mj0iNTI4IiB5Mj0iNDcxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZlZmQyIiBzdG9wLW9wYWNpdHk9IjEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjE1IiBzdG9wLWNvbG9yPSIjZmZkYmFiIiBzdG9wLW9wYWNpdHk9IjAuOTciLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjU5IiBzdG9wLWNvbG9yPSIjZmZiZDkxIiBzdG9wLW9wYWNpdHk9IjAuODciLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjg1IiBzdG9wLWNvbG9yPSIjZjE5Mzc5IiBzdG9wLW9wYWNpdHk9IjAuOCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZmMwOTMiIHN0b3Atb3BhY2l0eT0iMC45OCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0icmFpbC1lZGdlIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjUwMyIgeTE9IjMyNCIgeDI9IjUwMyIgeTI9IjQ2MiI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZjhkZiIgc3RvcC1vcGFjaXR5PSIxIi8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC41MiIgc3RvcC1jb2xvcj0iI2ZmZjJkNSIgc3RvcC1vcGFjaXR5PSIwLjY0Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMC44MiIgc3RvcC1jb2xvcj0iI2UxNzY2NyIgc3RvcC1vcGFjaXR5PSIwLjgiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZkM2E2IiBzdG9wLW9wYWNpdHk9IjAuODEiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzaGFkb3ctbWVudS1iYXIiIHg9Ii00MCUiIHk9Ii03MCUiIHdpZHRoPSIxODAlIiBoZWlnaHQ9IjI3MCUiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CiAgICAgIDxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEyIi8+CiAgICA8L2ZpbHRlcj4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iY2FwcyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSI0NzEiIHkxPSI1ODUiIHgyPSI0NzYiIHkyPSI3MDYiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYyZGUiIHN0b3Atb3BhY2l0eT0iMSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuMjciIHN0b3AtY29sb3I9IiNmZmUxY2YiIHN0b3Atb3BhY2l0eT0iMC45NiIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuNjUiIHN0b3AtY29sb3I9IiNmZmMzYzAiIHN0b3Atb3BhY2l0eT0iMC45MSIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjAuODYiIHN0b3AtY29sb3I9IiNlZGExYWMiIHN0b3Atb3BhY2l0eT0iMC45Ii8+CiAgICAgIDxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2ZmZDJjOSIgc3RvcC1vcGFjaXR5PSIxIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjYXBzLWVkZ2UiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB4MT0iNDM5IiB5MT0iNTg4IiB4Mj0iNDQ3IiB5Mj0iNzAwIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmZmOWUwIiBzdG9wLW9wYWNpdHk9IjEiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjQ5IiBzdG9wLWNvbG9yPSIjZmZmM2RmIiBzdG9wLW9wYWNpdHk9IjAuNjQiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIwLjc4IiBzdG9wLWNvbG9yPSIjZTM5YWEwIiBzdG9wLW9wYWNpdHk9IjAuNjUiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZmZlOWQyIiBzdG9wLW9wYWNpdHk9IjAuOTgiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8ZmlsdGVyIGlkPSJzaGFkb3ctc2hlbGYiIHg9Ii00MCUiIHk9Ii03MCUiIHdpZHRoPSIxODAlIiBoZWlnaHQ9IjI3MCUiIGNvbG9yLWludGVycG9sYXRpb24tZmlsdGVycz0ic1JHQiI+CiAgICAgIDxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjEyIi8+CiAgICA8L2ZpbHRlcj4KICA8L2RlZnM+CiAgPGcgaWQ9ImZpZWxkLWFydCI+CiAgICA8cGF0aCBkPSJNMCAwSDEwMjRWMTAyNEgwWiIgZmlsbD0idXJsKCNmaWVsZCkiLz4KICAgIDxwYXRoIGQ9Ik0wIDBIMTAyNFYxMDI0SDBaIiBmaWxsPSJ1cmwoI3BlYWNoKSIvPgogICAgPHBhdGggZD0iTTAgMEgxMDI0VjEwMjRIMFoiIGZpbGw9InVybCgjZW1iZXIpIi8+CiAgICA8cGF0aCBkPSJNMCAwSDEwMjRWMTAyNEgwWiIgZmlsbD0idXJsKCNwbHVtKSIvPgogICAgPHBhdGggZD0iTTAgMEgxMDI0VjEwMjRIMFoiIGZpbGw9InVybCgjcm9zZSkiLz4KICA8L2c+CiAgPGcgaWQ9ImNodXRlLWFydCI+CiAgICA8cGF0aCBkPSJNIDQ0NSAzOTIgSCA1NzkgQyA1OTEgNDMyIDU4NSA0NzIgNTcwIDUwOSBDIDU1NCA1NDggNTQ1IDU3NyA1NTkgNjA0IFEgNTcwIDYyNCA1OTIgNjM4IEwgNTY5IDY3NiBDIDUwNSA2NzcgNDUwIDY1MSA0MzcgNjA3IEMgNDI1IDU2NSA0NDMgNTI1IDQ1MSA0ODggQyA0NTggNDUxIDQ2MCA0MjUgNDQ1IDM5MiBaIiBmaWxsPSIjNzkyNzNlIiBvcGFjaXR5PSIwLjQ3IiBmaWx0ZXI9InVybCgjc2hhZG93LWNodXRlKSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAyMSkiLz4KICAgIDxwYXRoIGQ9Ik0gNDQ1IDM5MiBIIDU3OSBDIDU5MSA0MzIgNTg1IDQ3MiA1NzAgNTA5IEMgNTU0IDU0OCA1NDUgNTc3IDU1OSA2MDQgUSA1NzAgNjI0IDU5MiA2MzggTCA1NjkgNjc2IEMgNTA1IDY3NyA0NTAgNjUxIDQzNyA2MDcgQyA0MjUgNTY1IDQ0MyA1MjUgNDUxIDQ4OCBDIDQ1OCA0NTEgNDYwIDQyNSA0NDUgMzkyIFoiIGZpbGw9InVybCgjY2h1dGUpIi8+CiAgICA8cGF0aCBkPSJNIDQ0NSAzOTIgSCA1NzkgQyA1OTEgNDMyIDU4NSA0NzIgNTcwIDUwOSBDIDU1NCA1NDggNTQ1IDU3NyA1NTkgNjA0IFEgNTcwIDYyNCA1OTIgNjM4IEwgNTY5IDY3NiBDIDUwNSA2NzcgNDUwIDY1MSA0MzcgNjA3IEMgNDI1IDU2NSA0NDMgNTI1IDQ1MSA0ODggQyA0NTggNDUxIDQ2MCA0MjUgNDQ1IDM5MiBaIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjY2h1dGUtZWRnZSkiIHN0cm9rZS13aWR0aD0iNCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgogIDwvZz4KICA8ZyBpZD0ibWVudS1iYXIiPgogICAgPHBhdGggZD0iTSAyNzYgMzI0IEggNzQ4IEMgNzc4IDMyNCA4MDIgMzQ3IDgwMiAzNzYgViA0MTAgQyA4MDIgNDQwIDc3OCA0NjMgNzQ4IDQ2MyBIIDYxOCBRIDU5MyA0NjMgNTg3IDQzOCBMIDU4MyA0MjAgUSA1NzkgNDAzIDU2MCA0MDMgSCA0NjQgUSA0NDUgNDAzIDQ0MSA0MjAgTCA0MzcgNDM4IFEgNDMxIDQ2MyA0MDYgNDYzIEggMjc2IEMgMjQ2IDQ2MyAyMjIgNDQwIDIyMiA0MTAgViAzNzYgQyAyMjIgMzQ3IDI0NiAzMjQgMjc2IDMyNCBaIiBmaWxsPSIjOTMyZjQ0IiBvcGFjaXR5PSIwLjYxIiBmaWx0ZXI9InVybCgjc2hhZG93LW1lbnUtYmFyKSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAyMCkiLz4KICAgIDxwYXRoIGQ9Ik0gMjc2IDMyNCBIIDc0OCBDIDc3OCAzMjQgODAyIDM0NyA4MDIgMzc2IFYgNDEwIEMgODAyIDQ0MCA3NzggNDYzIDc0OCA0NjMgSCA2MTggUSA1OTMgNDYzIDU4NyA0MzggTCA1ODMgNDIwIFEgNTc5IDQwMyA1NjAgNDAzIEggNDY0IFEgNDQ1IDQwMyA0NDEgNDIwIEwgNDM3IDQzOCBRIDQzMSA0NjMgNDA2IDQ2MyBIIDI3NiBDIDI0NiA0NjMgMjIyIDQ0MCAyMjIgNDEwIFYgMzc2IEMgMjIyIDM0NyAyNDYgMzI0IDI3NiAzMjQgWiIgZmlsbD0idXJsKCNyYWlsLWZhY2UpIi8+CiAgICA8cGF0aCBkPSJNIDI3NiAzMjQgSCA3NDggQyA3NzggMzI0IDgwMiAzNDcgODAyIDM3NiBWIDQxMCBDIDgwMiA0NDAgNzc4IDQ2MyA3NDggNDYzIEggNjE4IFEgNTkzIDQ2MyA1ODcgNDM4IEwgNTgzIDQyMCBRIDU3OSA0MDMgNTYwIDQwMyBIIDQ2NCBRIDQ0NSA0MDMgNDQxIDQyMCBMIDQzNyA0MzggUSA0MzEgNDYzIDQwNiA0NjMgSCAyNzYgQyAyNDYgNDYzIDIyMiA0NDAgMjIyIDQxMCBWIDM3NiBDIDIyMiAzNDcgMjQ2IDMyNCAyNzYgMzI0IFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNyYWlsLWVkZ2UpIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik0gMjc1IDMyNiBIIDQ5OSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utb3BhY2l0eT0iMC45IiBzdHJva2Utd2lkdGg9IjIuMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+CiAgPC9nPgogIDxnIGlkPSJzaGVsZiI+CiAgICA8cGF0aCBkPSJNIDI3OCA1ODggaCA1MSBhIDU2IDU2IDAgMCAxIDAgMTEyIGggLTUxIGEgNTYgNTYgMCAwIDEgMCAtMTEyIFogTSA0NTUgNTg4IGggMTE0IGEgNTYgNTYgMCAwIDEgMCAxMTIgaCAtMTE0IGEgNTYgNTYgMCAwIDEgMCAtMTEyIFogTSA2OTUgNTg4IGggNTEgYSA1NiA1NiAwIDAgMSAwIDExMiBoIC01MSBhIDU2IDU2IDAgMCAxIDAgLTExMiBaIiBmaWxsPSIjN2UyYTRjIiBvcGFjaXR5PSIwLjY0IiBmaWx0ZXI9InVybCgjc2hhZG93LXNoZWxmKSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAyMCkiLz4KICAgIDxwYXRoIGQ9Ik0gMjc4IDU4OCBoIDUxIGEgNTYgNTYgMCAwIDEgMCAxMTIgaCAtNTEgYSA1NiA1NiAwIDAgMSAwIC0xMTIgWiIgZmlsbD0idXJsKCNjYXBzKSIvPgogICAgPHBhdGggZD0iTSAyNzggNTg4IGggNTEgYSA1NiA1NiAwIDAgMSAwIDExMiBoIC01MSBhIDU2IDU2IDAgMCAxIDAgLTExMiBaIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjY2Fwcy1lZGdlKSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgICA8cGF0aCBkPSJNIDQ1NSA1ODggaCAxMTQgYSA1NiA1NiAwIDAgMSAwIDExMiBoIC0xMTQgYSA1NiA1NiAwIDAgMSAwIC0xMTIgWiIgZmlsbD0idXJsKCNjYXBzKSIvPgogICAgPHBhdGggZD0iTSA0NTUgNTg4IGggMTE0IGEgNTYgNTYgMCAwIDEgMCAxMTIgaCAtMTE0IGEgNTYgNTYgMCAwIDEgMCAtMTEyIFoiIGZpbGw9Im5vbmUiIHN0cm9rZT0idXJsKCNjYXBzLWVkZ2UpIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KICAgIDxwYXRoIGQ9Ik0gNjk1IDU4OCBoIDUxIGEgNTYgNTYgMCAwIDEgMCAxMTIgaCAtNTEgYSA1NiA1NiAwIDAgMSAwIC0xMTIgWiIgZmlsbD0idXJsKCNjYXBzKSIvPgogICAgPHBhdGggZD0iTSA2OTUgNTg4IGggNTEgYSA1NiA1NiAwIDAgMSAwIDExMiBoIC01MSBhIDU2IDU2IDAgMCAxIDAgLTExMiBaIiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjY2Fwcy1lZGdlKSIgc3Ryb2tlLXdpZHRoPSI0IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CiAgPC9nPgo8L3N2Zz4K" alt="" style="width:24px;height:24px;border-radius:6px">BarFlow</span>
+  <span>A menu bar utility for Macs with a notch. MIT licensed, <a href="https://github.com/pascal-giessler/BarFlow">source on GitHub</a>. Not affiliated with Apple. Mac and macOS are trademarks of Apple Inc.</span>
+</div></footer>
+
+<script>
+{
+const G={cloud:'M7 18h10a4 4 0 0 0 .5-7.97A6 6 0 0 0 6.1 9.5 4.3 4.3 0 0 0 7 18z',shield:'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z',key:'M11.5 12H21M18 12v3M15 12v2M8 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z',chart:'M5 20V11M10 20V5M15 20v-7M20 20V9',cube:'M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9',grid:'M4 4h7v7H4zM13 4h7v7h-7zM4 13h16v7H4z',clip:'M9 3.5h6v3H9zM7.5 5H5.5v15.5h13V5h-2',cup:'M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5zM16 10h1.5a2.5 2.5 0 0 1 0 5H16M8.5 3v3M12.5 3v3',music:'M9 18V6l10-2v12M9 18a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM19 16a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z',bell:'M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2 2 0 0 0 4 0',timer:'M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16zM12 9v4l2.5 2M10 2.5h4',moon:'M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z',mic:'M12 3a3 3 0 0 1 3 3v6a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM6 11a6 6 0 0 0 12 0M12 17v4',cam:'M3.5 7h11v10h-11zM14.5 10.5L20.5 7v10l-6-3.5',cast:'M4 15a5 5 0 0 1 5 5M4 11a9 9 0 0 1 9 9M4 7V5h16v14h-5',bolt:'M13 3L5 13.5h6L10 21l8-10.5h-6z',keys:'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8',flow:'M4 6h16M4 6l3 3M20 6l-3 3M7 13h10a3 3 0 0 1 0 6H7a3 3 0 0 1 0-6z',hand:'M8 13V5.5a1.5 1.5 0 0 1 3 0V11M11 10V4.5a1.5 1.5 0 0 1 3 0V11M14 10.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-4.6-2.2L3 16.3a1.5 1.5 0 0 1 2.3-1.9L8 17',ruler:'M3 16L16 3l5 5L8 21zM7 12l2 2M10 9l2 2M13 6l2 2',eye:'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z'};
+const N={cloud:'Sync',shield:'VPN',key:'Passwords',chart:'Stats',cube:'Containers',grid:'Window tiling',clip:'Clipboard',cup:'Stay awake',music:'Music',bell:'Reminders',timer:'Timer',moon:'Focus',mic:'Microphone',cam:'Camera',cast:'Screen share'};
+const ic=k=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+G[k]+'"/></svg>';
+const B=[
+  {n:'Work',i:'chart',bar:['key','shield'],shelf:['chart','cube','cloud','grid','clip','cup'],hidden:['music','bell','timer','moon','mic','cam','cast']},
+  {n:'Focus',i:'moon',bar:['key','shield'],shelf:['timer','moon','music'],hidden:['chart','cube','cloud','grid','clip','cup','bell','mic','cam','cast']},
+  {n:'Streaming',i:'cam',bar:['key','shield'],shelf:['mic','cam','cast','music','cloud'],hidden:['chart','cube','grid','clip','cup','bell','timer','moon']}
+];
+const bar=document.getElementById('bar'),isl=document.getElementById('isl'),hud=document.getElementById('hud'),cap=document.getElementById('cap');
+let cur=0;
+hud.innerHTML=B.map((b,j)=>'<button type="button" id="bt-'+j+'" aria-pressed="false">'+ic(b.i)+'<span>'+b.n+'</span><span class="dots">'+b.shelf.map(()=>'<i></i>').join('')+'</span></button>').join('');
+const it=(k,c)=>'<span class="'+c+'" title="'+N[k]+'" style="view-transition-name:v-'+k+'">'+ic(k)+'</span>';
+const paint=()=>{
+  const b=B[cur];
+  bar.innerHTML=b.bar.map(k=>it(k,'it')).join('');
+  isl.innerHTML=b.shelf.map(k=>it(k,'cp')).join('')+(b.hidden.length?'<span class="hid">'+b.hidden.length+' hidden</span>':'');
+  hud.querySelectorAll('button').forEach((x,j)=>x.setAttribute('aria-pressed',String(j===cur)));
+  cap.textContent=b.n+' Bartop: '+b.bar.length+' in the menu bar, '+b.shelf.length+' on the Shelf, '+b.hidden.length+' hidden.';
+};
+const calm=matchMedia('(prefers-reduced-motion: reduce)');
+const go=j=>{
+  const n=(j+B.length)%B.length;
+  if(n===cur)return;
+  cur=n;
+  if(document.startViewTransition&&!calm.matches)document.startViewTransition(paint);else paint();
+};
+hud.addEventListener('click',e=>{const x=e.target.closest('button');if(x)go(+x.id.slice(3))});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select')||e.metaKey||e.ctrlKey)return;
+  if(e.key==='ArrowRight'){go(cur+1);e.preventDefault()}
+  else if(e.key==='ArrowLeft'){go(cur-1);e.preventDefault()}
+  else if(e.key>='1'&&e.key<=String(B.length))go(+e.key-1);
+});
+paint();
+
+const strip='<div class="bar"><div class="menus"><b>Mail</b><span>File</span><span>Edit</span></div><div></div><div class="right"></div></div><div class="notch"></div>';
+const all=['cloud','grid','clip','cup','music','bell','key','shield','chart','cube','timer','mic'];
+const before=document.getElementById('before'),after=document.getElementById('after');
+before.innerHTML=strip+'<div class="lost">'+all.map(k=>'<span class="it" title="'+N[k]+'">'+ic(k)+'</span>').join('')+'</div>';
+after.innerHTML=strip+'<div class="island">'+all.slice(0,8).map(k=>'<span class="cp" title="'+N[k]+'">'+ic(k)+'</span>').join('')+'<span class="hid">1 hidden</span></div>';
+after.querySelector('.right').innerHTML=all.slice(9).map(k=>'<span class="it" title="'+N[k]+'">'+ic(k)+'</span>').join('');
+
+const F=[
+  ['flow','Bartops','Work, Focus, Streaming: each Bartop keeps its own Shelf and its own hidden items, in your order. The menu bar row is shared, so switching is instant and never reshuffles it.'],
+  ['keys','Switch like the app switcher','Hold <kbd>⌃⌥</kbd> and tap <kbd>→</kbd> to flip through Bartop cards, then let go. <kbd>⌃⌥1</kbd> to <kbd>⌃⌥9</kbd> jump straight there.'],
+  ['bolt','Automatic, the Mac way','Switch to Bartop, Next Bartop and Toggle Shelf are Shortcuts actions, so any Shortcuts automation can change your Bartop. No extra rule editor to learn.'],
+  ['eye','Reveal on change','Ask an item to speak up when its icon changes: a dot on BarFlow\'s icon, or a short peek of just that item.'],
+  ['hand','Arrange by dragging','Drag items between the menu bar, the Shelf and Hidden. Your own ⌘-drags in the menu bar are remembered too.'],
+  ['ruler','Knows what fits','BarFlow measures the space beside the notch on your narrowest display. What doesn\'t fit moves to the front of the Shelf, marked, never silently lost.']
+];
+document.getElementById('feat').innerHTML=F.map(f=>'<div class="f"><span class="ic">'+ic(f[0])+'</span><div><h3>'+f[1]+'</h3><p>'+f[2]+'</p></div></div>').join('');
+}
+</script>
+</body>
+</html>

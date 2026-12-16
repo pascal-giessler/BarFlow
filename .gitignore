@@ -1,0 +1,13 @@
+.DS_Store
+.build/
+DerivedData/
+*.xcuserstate
+xcuserdata/
+.scratch/
+.claude/
+
+# Xcode / local builds
+build/
+build-release/
+Config/Local.xcconfig
+*.xcodeproj/project.xcworkspace/xcuserdata/

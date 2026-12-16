@@ -1,0 +1,230 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B1000000000000000000F001 /* BarFlowKit in Frameworks */ = {isa = PBXBuildFile; productRef = B1000000000000000000E001 /* BarFlowKit */; };
+		B1000000000000000000F002 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = B1000000000000000000E002 /* Sparkle */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		B1000000000000000000A001 /* BarFlow.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BarFlow.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		B1000000000000000000A002 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		B1000000000000000000A003 /* Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Debug.xcconfig; sourceTree = "<group>"; };
+		B1000000000000000000A004 /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Release.xcconfig; sourceTree = "<group>"; };
+		B1000000000000000000A005 /* Signing.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
+		B1000000000000000000A006 /* BarFlowKit */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = BarFlowKit; sourceTree = "<group>"; };
+		B1000000000000000000A007 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		B1000000000000000000B001 /* App */ = {isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B1000000000000000000C001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B1000000000000000000F001 /* BarFlowKit in Frameworks */,
+				B1000000000000000000F002 /* Sparkle in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		B1000000000000000000D001 = {
+			isa = PBXGroup;
+			children = (
+				B1000000000000000000B001 /* App */,
+				B1000000000000000000D003 /* Packages */,
+				B1000000000000000000D004 /* Config */,
+				B1000000000000000000D002 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		B1000000000000000000D002 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B1000000000000000000A001 /* BarFlow.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		B1000000000000000000D003 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				B1000000000000000000A006 /* BarFlowKit */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		B1000000000000000000D004 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				B1000000000000000000A002 /* Base.xcconfig */,
+				B1000000000000000000A003 /* Debug.xcconfig */,
+				B1000000000000000000A004 /* Release.xcconfig */,
+				B1000000000000000000A005 /* Signing.xcconfig */,
+				B1000000000000000000A007 /* Info.plist */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		B10000000000000000001001 /* BarFlow */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B10000000000000000003002;
+			buildPhases = (
+				B10000000000000000002001 /* Sources */,
+				B1000000000000000000C001 /* Frameworks */,
+				B10000000000000000002002 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B1000000000000000000B001 /* App */,
+			);
+			name = BarFlow;
+			packageProductDependencies = (
+				B1000000000000000000E001 /* BarFlowKit */,
+				B1000000000000000000E002 /* Sparkle */,
+			);
+			productName = BarFlow;
+			productReference = B1000000000000000000A001 /* BarFlow.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B10000000000000000004001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2610;
+				LastUpgradeCheck = 2610;
+			};
+			buildConfigurationList = B10000000000000000003001;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = B1000000000000000000D001;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				B10000000000000000005001 /* XCLocalSwiftPackageReference "Packages/BarFlowKit" */,
+				B10000000000000000005002 /* XCRemoteSwiftPackageReference "Sparkle" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = B1000000000000000000D002 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				B10000000000000000001001 /* BarFlow */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		B10000000000000000002002 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		B10000000000000000002001 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		B10000000000000000006001 /* Debug (project) */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B1000000000000000000A003 /* Debug.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		B10000000000000000006002 /* Release (project) */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B1000000000000000000A004 /* Release.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		B10000000000000000006003 /* Debug (BarFlow) */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B1000000000000000000A003 /* Debug.xcconfig */;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		B10000000000000000006004 /* Release (BarFlow) */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = B1000000000000000000A004 /* Release.xcconfig */;
+			buildSettings = {
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		B10000000000000000003001 /* project */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B10000000000000000006001 /* Debug */,
+				B10000000000000000006002 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B10000000000000000003002 /* BarFlow */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				B10000000000000000006003 /* Debug */,
+				B10000000000000000006004 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		B10000000000000000005001 /* XCLocalSwiftPackageReference "Packages/BarFlowKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/BarFlowKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		B10000000000000000005002 /* XCRemoteSwiftPackageReference "Sparkle" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sparkle-project/Sparkle";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.6.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		B1000000000000000000E001 /* BarFlowKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = BarFlowKit;
+		};
+		B1000000000000000000E002 /* Sparkle */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = B10000000000000000005002 /* XCRemoteSwiftPackageReference "Sparkle" */;
+			productName = Sparkle;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = B10000000000000000004001 /* Project object */;
+}

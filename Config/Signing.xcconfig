@@ -1,0 +1,3 @@
+// Every build is signed with the same team and bundle ID so permissions survive rebuilds and updates.
+CODE_SIGN_IDENTITY = Apple Development
+CODE_SIGN_IDENTITY[config=Release] = Developer ID Application
