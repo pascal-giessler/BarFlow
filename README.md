@@ -9,7 +9,7 @@ A menu bar manager for MacBooks with a notch. Menu bar items that don't fit besi
 
 ## Status
 
-BarFlow is early. It runs daily on macOS 26 Tahoe on Apple silicon, but there is no notarized download yet: build it from source. macOS 27 support is planned behind the same engine seam.
+BarFlow is early. It runs daily on macOS 26 Tahoe on Apple silicon. Signed and notarized builds are on the [releases page](https://github.com/pascal-giessler/BarFlow/releases) once the first version is tagged; until then, build it from source. macOS 27 support is planned behind the same engine seam.
 
 - **Permissions.** Accessibility is required, to read menu bar items and move them. Screen Recording is optional, for real snapshots on the Shelf.
 - **Private API.** Moving menu bar items on macOS 26 needs private window-server calls, all kept in the `Engine26` module. That is why BarFlow can't be on the Mac App Store, and why a macOS update can break it.

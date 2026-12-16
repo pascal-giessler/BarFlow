@@ -125,7 +125,8 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
     <h1>A second row for your menu bar.</h1>
     <div>
       <p>On a MacBook with a notch, extra menu bar items simply vanish. BarFlow catches them in a glass Shelf that drops from the notch. Bartops keep different Shelf sets for work, focus or streaming, switched in an instant.</p>
-      <div class="cta"><a class="btn main" href="#demo">Try the Bartops demo</a><a class="btn soft" href="https://github.com/pascal-giessler/BarFlow">View on GitHub</a></div>
+      <div class="cta"><a class="btn main dl" href="https://github.com/pascal-giessler/BarFlow#build-from-source">Build from source</a><a class="btn soft" href="#demo">Try the Bartops demo</a></div>
+      <p class="note dl-note">macOS 26 Tahoe · Apple silicon · free and open source</p>
     </div>
   </div>
   <div class="mac" id="demo">
@@ -190,7 +191,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
     <details><summary>What is the difference between the Shelf and Hidden?</summary><p>The Shelf holds items you want close at hand, in your order. Hidden holds items you rarely need. They are out of sight, but search still finds them and opens their menus.</p></details>
     <details><summary>Can Bartops switch on their own?</summary><p>Yes, through Shortcuts. BarFlow adds actions such as Switch to Bartop and Next Bartop, so a Shortcuts automation can change your Bartop when you plug in a display, join a network or start work.</p></details>
     <details><summary>Will BarFlow's own icon get lost behind the notch?</summary><p>No. BarFlow keeps its icon just left of the system items, so neither the notch nor newly launched apps can push it out of view.</p></details>
-    <details><summary>Is BarFlow free?</summary><p>Yes. BarFlow is open source under the MIT license. There is no notarized download yet, so for now you build it from source with Xcode. The README explains how.</p></details>
+    <details><summary>Is BarFlow free?</summary><p>Yes. BarFlow is open source under the MIT license. Download the signed and notarized app from the button at the top, or build it yourself with Xcode. The README explains how.</p></details>
     <details><summary>Why does the pointer flicker when I open an item from the Shelf?</summary><p>macOS only lets an app move a menu bar item with a real ⌘-drag. When you open an item parked off-screen, BarFlow moves it next to the notch under a dark cover, so the pointer may show there for a split second.</p></details>
     <details><summary>Does it respect Reduce Motion?</summary><p>Yes. With Reduce Motion on, the Shelf and the Bartop switcher fade instead of sliding and scaling.</p></details>
   </div>
@@ -199,9 +200,9 @@ footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;
 <section class="band close"><div class="wrap">
   <div>
     <h2>BarFlow is open source.</h2>
-    <p>macOS 26 comes first, macOS 27 follows behind the same engine. Build it today, file an issue, or send a pull request.</p>
+    <p>macOS 26 comes first, macOS 27 follows behind the same engine. Download it, build it yourself, file an issue or send a pull request.</p>
   </div>
-  <div class="acts"><a class="btn main" href="https://github.com/pascal-giessler/BarFlow">Get the source</a><a class="btn soft" href="https://github.com/pascal-giessler/BarFlow/issues">Report an issue</a></div>
+  <div class="acts"><a class="btn main dl" href="https://github.com/pascal-giessler/BarFlow#build-from-source">Build from source</a><a class="btn soft" href="https://github.com/pascal-giessler/BarFlow">Source on GitHub</a></div>
 </div></section>
 
 <footer class="band" style="padding-block:28px"><div class="wrap">
@@ -263,6 +264,18 @@ const F=[
 ];
 document.getElementById('feat').innerHTML=F.map(f=>'<div class="f"><span class="ic">'+ic(f[0])+'</span><div><h3>'+f[1]+'</h3><p>'+f[2]+'</p></div></div>').join('');
 }
+
+// The download buttons point at the newest signed release. Without one they stay on "Build from source".
+fetch('https://api.github.com/repos/pascal-giessler/BarFlow/releases/latest',{headers:{Accept:'application/vnd.github+json'}})
+  .then(r=>r.ok?r.json():null)
+  .then(rel=>{
+    const dmg=rel&&rel.assets.find(a=>a.name==='BarFlow.dmg');
+    if(!dmg)return;
+    const v=rel.tag_name.replace(/^v/,'');
+    document.querySelectorAll('.dl').forEach(a=>{a.href=dmg.browser_download_url;a.textContent='Download BarFlow '+v});
+    document.querySelectorAll('.dl-note').forEach(n=>{n.textContent='macOS 26 Tahoe · Apple silicon · signed and notarized · free and open source'});
+  })
+  .catch(()=>{});
 </script>
 </body>
 </html>

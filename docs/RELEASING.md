@@ -55,3 +55,38 @@ With BarFlow already running and the Shelf closed, run once with no watched item
 ```
 
 The script samples every minute. Use `--pid PID` to select a specific process. The idle budget requires mean CPU below 0.1% of one core (0.5% with watching), memory below 80 MB and no growth over 24 hours. Review idle wakeups for near-zero activity and investigate any sustained memory increase. The energy column uses the macOS `top` POWER score as a proxy. There is no separate numeric energy limit. Use Instruments for the interactive latency and animation checks.
+
+## Releasing from GitHub Actions
+
+Pushing a tag such as `v0.1.0` runs `.github/workflows/release.yml`:
+1. It tests.
+2. It runs `scripts/release/release.sh` with notarization.
+3. It publishes a GitHub release with the versioned DMG and zip, plus `BarFlow.dmg` and `BarFlow.zip` under stable names.
+
+The website's download button follows the newest release.
+
+The workflow reads five secrets from the `release` environment, so pull requests and other workflows never see them.
+
+| Secret | What it holds |
+|---|---|
+| `DEVELOPER_ID_CERTIFICATE_P12` | The Developer ID Application certificate and its private key, exported from Keychain Access as `.p12`, base64-encoded |
+| `DEVELOPER_ID_CERTIFICATE_PASSWORD` | The password chosen when exporting the `.p12` |
+| `NOTARY_API_KEY_P8` | An App Store Connect API key (role Developer) as the downloaded `.p8` file, base64-encoded |
+| `NOTARY_API_KEY_ID` | That key's ID |
+| `NOTARY_API_ISSUER_ID` | The issuer ID shown above the key list in App Store Connect |
+
+Set them once from a terminal. `gh` prompts for each value, so nothing lands in the shell history.
+
+```sh
+base64 -i DeveloperID.p12 | gh secret set DEVELOPER_ID_CERTIFICATE_P12 --env release
+gh secret set DEVELOPER_ID_CERTIFICATE_PASSWORD --env release
+base64 -i AuthKey_XXXXXXXXXX.p8 | gh secret set NOTARY_API_KEY_P8 --env release
+gh secret set NOTARY_API_KEY_ID --env release
+gh secret set NOTARY_API_ISSUER_ID --env release
+```
+
+Delete the exported `.p12` and `.p8` files afterwards. To release, raise `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` in `Config/Base.xcconfig`, commit, and push a matching tag:
+
+```sh
+git tag v0.1.0 && git push origin v0.1.0
+```

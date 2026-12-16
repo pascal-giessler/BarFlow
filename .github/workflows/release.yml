@@ -1,0 +1,83 @@
+name: Release
+
+# Push a tag like v0.1.0 to publish a signed, notarized build as a GitHub release.
+# The tag must match MARKETING_VERSION in Config/Base.xcconfig. Secrets: see docs/RELEASING.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 60
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26.1*.app | sort -V | tail -1)"
+          xcodebuild -version
+
+      - name: Check the tag matches the version
+        run: |
+          version=$(sed -n 's/^MARKETING_VERSION = //p' Config/Base.xcconfig)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::Tag $GITHUB_REF_NAME doesn't match MARKETING_VERSION $version"; exit 1; }
+
+      - name: Test
+        env:
+          BARFLOW_UNSIGNED: "1"
+        run: scripts/check.sh
+
+      - name: Install the signing certificate and notary key
+        env:
+          CERTIFICATE_P12: ${{ secrets.DEVELOPER_ID_CERTIFICATE_P12 }}
+          CERTIFICATE_PASSWORD: ${{ secrets.DEVELOPER_ID_CERTIFICATE_PASSWORD }}
+          NOTARY_KEY_P8: ${{ secrets.NOTARY_API_KEY_P8 }}
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_API_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.NOTARY_API_ISSUER_ID }}
+        run: |
+          keychain="$RUNNER_TEMP/release.keychain-db"
+          password=$(uuidgen)
+          echo "$CERTIFICATE_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          echo "$NOTARY_KEY_P8" | base64 --decode > "$RUNNER_TEMP/notary.p8"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 3600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/cert.p12" -P "$CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain" > /dev/null
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          xcrun notarytool store-credentials BarFlow-notary --key "$RUNNER_TEMP/notary.p8" \
+            --key-id "$NOTARY_KEY_ID" --issuer "$NOTARY_ISSUER_ID" --keychain "$keychain"
+          rm "$RUNNER_TEMP/cert.p12" "$RUNNER_TEMP/notary.p8"
+          echo "KEYCHAIN=$keychain" >> "$GITHUB_ENV"
+
+      - name: Build, sign and notarize
+        env:
+          BARFLOW_NOTARY_PROFILE: BarFlow-notary
+        run: |
+          scripts/release/release.sh 2>&1 | tee "$RUNNER_TEMP/release.log"
+          run=$(ls -d build/releases/run.* | tail -1)
+          mkdir dist
+          cp "$run"/BarFlow-*.dmg "$run"/BarFlow-*.zip dist/
+          # Stable names, so https://github.com/<repo>/releases/latest/download/BarFlow.dmg always works.
+          cp "$run"/BarFlow-*.dmg dist/BarFlow.dmg
+          cp "$run"/BarFlow-*.zip dist/BarFlow.zip
+          (cd dist && shasum -a 256 * > SHA256SUMS.txt)
+          spctl --assess --type open --context context:primary-signature -v dist/BarFlow.dmg
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --title "BarFlow ${GITHUB_REF_NAME#v}" --generate-notes
+
+      - name: Remove the keychain
+        if: always()
+        run: '[ -n "${KEYCHAIN:-}" ] && security delete-keychain "$KEYCHAIN" || true'
