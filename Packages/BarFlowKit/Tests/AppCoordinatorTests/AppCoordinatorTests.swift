@@ -33,18 +33,20 @@ private final class Fixture {
 
     private func makeCoordinator() -> AppCoordinator {
         let applying: any BartopApplying = useEngineApplier
-            ? EngineBartopApplier(engine: engine, driftDelay: driftDelay, beginApply: { [unowned self] in
-                intervalsStarted += 1
-                return { [unowned self] in intervalsEnded += 1 }
+            ? EngineBartopApplier(engine: engine, driftDelay: driftDelay, beginApply: { [weak self] in
+                // The applier's task can outlive a test, so its callbacks must not assume the fixture.
+                self?.intervalsStarted += 1
+                return { [weak self] in self?.intervalsEnded += 1 }
             }) { [watcher] in await watcher.suppress() }
             : applier
         return AppCoordinator(engine: engine, shelf: shelf, menu: menu, events: events, applier: applying, watchedItems: watcher,
             images: images, alerts: alerts, checkForUpdates: checkForUpdates,
-            makeSettings: { [unowned self] _, _, _ in
-                settingsCreations += 1
+            makeSettings: { [weak self, settings] _, _, _ in
+                self?.settingsCreations += 1
                 return settings
             },
-            openStore: { [unowned self] visible, behindNotch in
+            openStore: { [weak self] visible, behindNotch in
+                guard let self else { throw CancellationError() }
                 storeOpens += 1
                 let opened = try await BartopStore.open(visible: visible, behindNotch: behindNotch,
                                                         applicationSupport: files.directory, files: files)
