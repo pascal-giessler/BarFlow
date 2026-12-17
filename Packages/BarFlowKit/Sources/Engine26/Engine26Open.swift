@@ -85,7 +85,7 @@ extension Engine26 {
         let hosts = previousInput?.windows.filter { $0.layer == 25 && $0.frame.contains(centre) }.map(\.pid) ?? []
         let pids = Set(hosts + [owner.pid])
         func menuIDs() -> Set<CGWindowID> {
-            Set(system.menuWindows().lazy.filter { $0.onScreen && $0.layer >= 100 && pids.contains($0.pid) }.map(\.id))
+            Set(system.menuWindows().lazy.filter { $0.isOpenedByItem && pids.contains($0.pid) }.map(\.id))
         }
         let before = menuIDs()
         guard !Task.isCancelled else { throw .timedOut }

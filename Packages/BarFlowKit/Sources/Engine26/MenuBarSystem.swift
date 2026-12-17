@@ -12,7 +12,7 @@ protocol MenuBarSystem: Sendable {
 
 extension MenuBarSystem {
     func menuWindowIDs() -> Set<CGWindowID> {
-        Set(menuWindows().lazy.filter { $0.onScreen && $0.layer >= 100 }.map(\.id))
+        Set(menuWindows().lazy.filter(\.isOpenedByItem).map(\.id))
     }
 }
 

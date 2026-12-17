@@ -25,9 +25,11 @@ import Testing
         #expect(try JSONDecoder().decode([ItemKey].self, from: json) == keys)
     }
 
-    @Test func onlyClockAndControlCentreAreLocked() {
+    @Test func onlyFixedSystemItemsAreLocked() {
         #expect(ItemKey.system("com.apple.menuextra.clock").isLocked)
         #expect(ItemKey.system("com.apple.menuextra.controlcenter").isLocked)
+        // The camera and microphone indicator refuses every drag (log 2026-12-17 19:06).
+        #expect(ItemKey.system("com.apple.menuextra.audiovideo").isLocked)
         #expect(!ItemKey.system("com.apple.menuextra.wifi").isLocked)
         #expect(!ItemKey.app("com.apple.menuextra.clock").isLocked)
     }

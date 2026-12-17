@@ -41,6 +41,13 @@ struct MenuBarWindow: Hashable, Sendable {
     let layer: Int
     let frame: CGRect
     let onScreen: Bool
+
+    /// What a click on a status item opens: a menu, or a panel below the Menu bar. SwiftUI's
+    /// window-style extras sit at the status level, 25, like the items themselves (Vorssaint,
+    /// log 2026-12-17 17:19), so only their place tells them apart.
+    var isOpenedByItem: Bool {
+        onScreen && (layer >= 100 || (layer >= 25 && frame.minY >= 1))
+    }
 }
 
 struct MenuBarScreen: Equatable, Sendable {

@@ -30,7 +30,11 @@ public struct ItemKey: Hashable, Sendable, CustomStringConvertible {
         return false
     }
 
-    public static let lockedIdentifiers: Set<String> = ["com.apple.menuextra.clock", "com.apple.menuextra.controlcenter"]
+    /// macOS refuses to move these. The camera and microphone indicator appears during calls
+    /// and rejected every drag, which stopped the arranging (log 2026-12-17 19:06).
+    public static let lockedIdentifiers: Set<String> = [
+        "com.apple.menuextra.clock", "com.apple.menuextra.controlcenter", "com.apple.menuextra.audiovideo",
+    ]
 
     public var description: String {
         switch kind {

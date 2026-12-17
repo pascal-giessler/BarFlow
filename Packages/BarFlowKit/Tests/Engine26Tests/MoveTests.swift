@@ -401,6 +401,36 @@ import Testing
         #expect(system.state.withLock { $0.actions } == gesture(from: -10028, to: 698) + gesture(from: 922, to: 678))
     }
 
+    /// Vorssaint shows a window-style panel at the status level (25), below the Menu bar, not a
+    /// menu. Taken for "no menu", the item went back off-screen and closed it (log 2026-12-17 17:19).
+    @Test func aPanelAtTheStatusLevelCountsAsOpenUntilItCloses() async throws {
+        let panel = MenuBarWindow(id: 20, pid: editor.pid, layer: 25,
+                                  frame: CGRect(x: 700, y: 38, width: 358, height: 426), onScreen: true)
+        let system = FakeMenuBar(children: [editor: [child(0, x: -10040)]], onPress: { system, _ in
+            system.state.withLock { $0.menus = [panel] }
+        })
+        system.state.withLock { state in
+            state.dividers = DividerFrames(far: state.dividers.far, near: CGRect(x: 1043, y: 0, width: 24, height: 32))
+            state.onDrop = {
+                let x: CGFloat = $0.children[editor]?.first?.frame.minX == -10040 ? 910 : -10040
+                $0.children[editor] = [child(0, x: x)]
+            }
+        }
+        let engine = Engine26(system: system, openTimeout: .seconds(5), noMenuGrace: .milliseconds(40))
+        let result = try await engine.open(key)
+        #expect(result.path == .movedFirst)
+        // Without the panel the item went back within about 0.4 s.
+        try await Task.sleep(for: .seconds(1))
+        // Still out: no drag back while the panel is up.
+        #expect(system.state.withLock { $0.actions } == gesture(from: -10028, to: 698))
+        system.state.withLock { $0.menus = [] }
+        var updates = engine.catalogUpdates().makeAsyncIterator()
+        while let catalog = await updates.next() {
+            if catalog[key]?.zone == .offScreen { break }
+        }
+        #expect(system.state.withLock { $0.actions } == gesture(from: -10028, to: 698) + gesture(from: 922, to: 678))
+    }
+
     @Test func firstInstallPositionsTheNearDividerAroundExistingItems() async throws {
         let system = FakeMenuBar()
         // The zero-length divider has two visible neighbours on its left.
