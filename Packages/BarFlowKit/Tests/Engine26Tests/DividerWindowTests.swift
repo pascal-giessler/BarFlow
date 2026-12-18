@@ -23,6 +23,17 @@ import Testing
         #expect(MacMenuBarDividers.window(width: 1000...CGFloat.greatestFiniteMagnitude, near: staleProxy, in: live)?.id == 15758)
     }
 
+    /// Launch on 2026-12-18 08:27: Magnet also keeps a full-screen layer-25 window, and before the
+    /// new far divider had grown it was the only window over 1000 pt, so it became the "far divider".
+    @Test func aFullScreenWindowIsNeverTakenForTheFarDivider() {
+        let magnet = MenuBarWindow(id: 6797, pid: 900, layer: 25, frame: CGRect(x: 0, y: 0, width: 1728, height: 1117), onScreen: false)
+        let proxy = CGRect(x: -228, y: 5.5, width: 1500, height: 22)
+        let growing = [MenuBarWindow(id: 7126, pid: 806, layer: 25, frame: CGRect(x: 1250, y: 0, width: 16, height: 33), onScreen: false), magnet]
+        #expect(MacMenuBarDividers.window(width: 1000...CGFloat.greatestFiniteMagnitude, near: proxy, in: growing) == nil)
+        let grown = [MenuBarWindow(id: 7126, pid: 806, layer: 25, frame: CGRect(x: -236, y: 0, width: 1516, height: 33), onScreen: false), magnet]
+        #expect(MacMenuBarDividers.window(width: 1000...CGFloat.greatestFiniteMagnitude, near: proxy, in: grown)?.id == 7126)
+    }
+
     @Test func theNearDividerIsAsWideAsItsLengthPlusTheSpacing() {
         // Far window 5016 for a 5000 pt button: 8 pt spacing on each side, so a 0 pt divider is 16 wide.
         let proxy = CGRect(x: 781, y: 5.5, width: 0, height: 22)

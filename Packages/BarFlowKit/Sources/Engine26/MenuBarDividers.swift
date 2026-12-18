@@ -88,10 +88,11 @@ extension MenuBarDividers {
     /// length plus the item spacing, which the far divider shows.
     nonisolated static func window(width: ClosedRange<CGFloat>, near proxy: CGRect, in windows: [MenuBarWindow],
                                    excluding excluded: CGWindowID? = nil) -> MenuBarWindow? {
-        // Only real Menu bar item windows: some apps park empty layer-25 windows elsewhere
-        // (Magnet keeps a 0×0 one at the bottom of the screen).
+        // Only real Menu bar item windows: some apps park other layer-25 windows (Magnet keeps a
+        // 0×0 one at the bottom of the screen and a full-screen one at the top), and no item is
+        // taller than the bar.
         windows.filter { $0.layer == 25 && $0.id != excluded && width.contains($0.frame.width)
-            && $0.frame.minY < 8 && $0.frame.height >= 20 }
+            && $0.frame.minY < 8 && (20...60).contains($0.frame.height) }
             .min { abs($0.frame.midX - proxy.midX) < abs($1.frame.midX - proxy.midX) }
     }
 
