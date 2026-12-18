@@ -1,4 +1,5 @@
 import CoreGraphics
+import Foundation
 import ItemIdentity
 import Testing
 @testable import Engine26
@@ -32,6 +33,23 @@ import Testing
         #expect(MacMenuBarDividers.window(width: 1000...CGFloat.greatestFiniteMagnitude, near: proxy, in: growing) == nil)
         let grown = [MenuBarWindow(id: 7126, pid: 806, layer: 25, frame: CGRect(x: -236, y: 0, width: 1516, height: 33), onScreen: false), magnet]
         #expect(MacMenuBarDividers.window(width: 1000...CGFloat.greatestFiniteMagnitude, near: proxy, in: grown)?.id == 7126)
+    }
+
+    /// What Quartz lists while Vorssaint's panel is up (2026-12-18 08:52): the panel sits at the
+    /// status level like the items, so the on-screen list must keep layer 25 for a press to see it.
+    @Test func aStatusLevelPanelReachesTheOpenCheckButItemsDoNot() {
+        func row(_ id: Int, layer: Int, _ frame: CGRect) -> [String: Any] {
+            [kCGWindowNumber as String: NSNumber(value: id), kCGWindowOwnerPID as String: NSNumber(value: 900),
+             kCGWindowLayer as String: NSNumber(value: layer),
+             kCGWindowBounds as String: frame.dictionaryRepresentation as NSDictionary]
+        }
+        let rows = [row(1, layer: 25, CGRect(x: 1237, y: 0, width: 44, height: 33)),
+                    row(2, layer: 25, CGRect(x: 1080, y: 38, width: 358, height: 426)),
+                    row(3, layer: 101, CGRect(x: 1200, y: 33, width: 200, height: 300)),
+                    row(4, layer: 24, CGRect(x: 0, y: 0, width: 1728, height: 33)),
+                    row(5, layer: 0, CGRect(x: 100, y: 100, width: 800, height: 600))]
+        let opened = MacMenuBarSystem.decode(rows: rows, onScreenOnly: true).filter(\.isOpenedByItem).map(\.id)
+        #expect(opened == [2, 3])
     }
 
     @Test func theNearDividerIsAsWideAsItsLengthPlusTheSpacing() {

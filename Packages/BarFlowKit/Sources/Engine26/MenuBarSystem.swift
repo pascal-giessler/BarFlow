@@ -57,9 +57,22 @@ struct MacMenuBarSystem: MenuBarSystem {
         Self.windows(onScreenOnly: true)
     }
 
+    /// Diagnostics only: every on-screen window of these apps, any layer, so a click whose result
+    /// the open check missed shows in the log what it did open.
+    static func onScreenWindows(of pids: Set<pid_t>) -> String {
+        let rows = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] ?? []
+        return rows.compactMap { row -> String? in
+            guard let pid = row[kCGWindowOwnerPID as String] as? pid_t, pids.contains(pid),
+                  let bounds = row[kCGWindowBounds as String] as? NSDictionary,
+                  let frame = CGRect(dictionaryRepresentation: bounds) else { return nil }
+            return "\(row[kCGWindowNumber as String] ?? "?") layer \(row[kCGWindowLayer as String] ?? "?") \(frame)"
+        }.joined(separator: ", ")
+    }
+
     static func windows(onScreenOnly: Bool) -> [MenuBarWindow] {
         let options: CGWindowListOption = onScreenOnly ? .optionOnScreenOnly : .optionAll
-        return decode(CGWindowListCopyWindowInfo(options, kCGNullWindowID), onScreenOnly: onScreenOnly)
+        return decode(rows: CGWindowListCopyWindowInfo(options, kCGNullWindowID) as? [[String: Any]] ?? [],
+                      onScreenOnly: onScreenOnly)
     }
 
     func windows(withIDs ids: [CGWindowID]) -> [MenuBarWindow] {
@@ -67,14 +80,17 @@ struct MacMenuBarSystem: MenuBarSystem {
         // Quartz takes integer IDs in pointer-sized slots, without CF object callbacks.
         var values = ids.map { UnsafeRawPointer(bitPattern: UInt($0)) }
         let array = CFArrayCreate(nil, &values, ids.count, nil)
-        return Self.decode(CGWindowListCreateDescriptionFromArray(array), onScreenOnly: false)
+        return Self.decode(rows: CGWindowListCreateDescriptionFromArray(array) as? [[String: Any]] ?? [],
+                           onScreenOnly: false)
     }
 
-    private static func decode(_ descriptions: CFArray?, onScreenOnly: Bool) -> [MenuBarWindow] {
-        let rows = descriptions as? [[String: Any]] ?? []
-        return rows.compactMap { row in
+    /// On-screen rows are what a click may have opened: menus (101) and the window-style panels
+    /// SwiftUI extras show at the status level (25, Vorssaint on 2026-12-18), which
+    /// `MenuBarWindow.isOpenedByItem` tells apart from the items by their place.
+    static func decode(rows: [[String: Any]], onScreenOnly: Bool) -> [MenuBarWindow] {
+        rows.compactMap { row in
             guard let layer = row[kCGWindowLayer as String] as? Int,
-                  onScreenOnly ? layer >= 100 : (layer == 24 || layer == 25),
+                  onScreenOnly ? layer >= 25 : (layer == 24 || layer == 25),
                   let id = row[kCGWindowNumber as String] as? CGWindowID,
                   let pid = row[kCGWindowOwnerPID as String] as? pid_t,
                   let bounds = row[kCGWindowBounds as String] as? NSDictionary,

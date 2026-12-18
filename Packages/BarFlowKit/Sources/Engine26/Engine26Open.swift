@@ -103,7 +103,7 @@ extension Engine26 {
             let appeared = menuIDs().subtracting(before)
             if !appeared.isEmpty { return appeared }
             if let pressed = returned.withLock({ $0 }), clock.now >= pressed + noMenuGrace {
-                engineLog.notice("open \(key.description, privacy: .public): pressed, no menu appeared")
+                engineLog.notice("open \(key.description, privacy: .public): pressed, no menu appeared; on screen: \(MacMenuBarSystem.onScreenWindows(of: pids), privacy: .public)")
                 return []
             }
             do { try await clock.sleep(until: min(clock.now + .milliseconds(10), deadline)) }
